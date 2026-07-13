@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Investigation Log | 수사물 드라마 시청</title>
+    <!-- Pretendard Font -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    
+    <style>
+        /* ==================== Variables & Reset ==================== */
+        :root {
+            --bg-dark: #0f172a; /* Deep Navy */
+            --bg-card: #1e293b;
+            --accent: #e11d48; /* Crimson Red */
+            --accent-glow: rgba(225, 29, 72, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-main: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Utility Classes */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background-color: var(--accent);
+            margin: 15px auto 0;
+        }
+
+        .highlight {
+            color: var(--accent);
+        }
+
+        .code-style {
+            font-family: monospace;
+            background: rgba(225, 29, 72, 0.1);
+            color: var(--accent);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* Scroll Animation Class */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==================== 1. Hero Section ==================== */
+        #hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* CSS Evidence Board Grid & Neon Line */
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(30, 41, 59, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 59, 0.3) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 1;
+        }
+
+        .red-thread {
+            position: absolute;
+            top: 20%; left: 10%;
+            width: 80%; height: 60%;
+            border: 2px solid transparent;
+            border-top-color: rgba(225, 29, 72, 0.2);
+            border-left-color: rgba(225, 29, 72, 0.2);
+            border-radius: 50%;
+            transform: rotate(-15deg);
+            z-index: 1;
+            box-shadow: inset 0 0 20px var(--accent-glow);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 20px;
+        }
+
+        #hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        #hero p {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            word-break: keep-all;
+        }
+
+        /* ==================== 2. Intro Section ==================== */
+        #intro {
+            padding: 8rem 0;
+            background: linear-gradient(to bottom, var(--bg-dark), #151f32);
+        }
+
+        .intro-box {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            background: rgba(30, 41, 59, 0.5);
+            padding: 3rem 2rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .intro-box p {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: #cbd5e1;
+        }
+
+        /* ==================== 3. Features Section ==================== */
+        #features {
+            padding: 8rem 0;
+            background-color: #151f32;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 0;
+            background: var(--accent);
+            transition: height 0.3s ease;
+            opacity: 0.1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+
+        .feature-card:hover::before {
+            height: 100%;
+        }
+
+        .feature-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        .feature-card h3::before {
+            content: '🔍';
+            margin-right: 8px;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            position: relative;
+        }
+
+        /* ==================== 5. CTA Section (Placed before Evidence for flow) ==================== */
+        #cta-section {
+            padding: 4rem 0;
+            text-align: center;
+            background: linear-gradient(to bottom, #151f32, var(--bg-dark));
+        }
+
+        .btn-cta {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: transparent;
+            border: 2px solid var(--accent);
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-cta::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 300%; height: 300%;
+            background: var(--accent);
+            transition: all 0.5s ease;
+            transform: translate(-50%, -50%) scale(0);
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        .btn-cta:hover {
+            color: #fff;
+            box-shadow: 0 0 20px var(--accent-glow);
+            transform: scale(1.05);
+        }
+
+        .btn-cta:hover::before {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* ==================== 4. Evidence Log Section ==================== */
+        #evidence {
+            padding: 8rem 0;
+            position: relative;
+        }
+
+        /* Vertical Timeline Line */
+        .evidence-timeline {
+            position: absolute;
+            top: 0; bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+            transform: translateX(-50%);
+            opacity: 0.3;
+        }
+
+        .evidence-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .evidence-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .evidence-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        /* Visual Element Areas */
+        .visual-area {
+            height: 200px;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-area img {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            z-index: 0;
+        }
+
+        .evidence-card:hover .visual-area img {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        /* Card 1: Voice (Equalizer) */
+        .equalizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 60px;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+            position: relative;
+            z-index: 1;
+        }
+        .evidence-card:hover .equalizer { opacity: 1; }
+        .bar {
+            width: 8px;
+            background: var(--accent);
+            animation: equalize 1s infinite ease-in-out alternate;
+        }
+        .bar:nth-child(1) { animation-delay: 0.1s; height: 20%; }
+        .bar:nth-child(2) { animation-delay: 0.3s; height: 60%; }
+        .bar:nth-child(3) { animation-delay: 0.0s; height: 100%; }
+        .bar:nth-child(4) { animation-delay: 0.4s; height: 40%; }
+        .bar:nth-child(5) { animation-delay: 0.2s; height: 80%; }
+        
+        @keyframes equalize {
+            0% { height: 10%; }
+            100% { height: 100%; }
+        }
+
+        /* Card 2: Scarecrow (Police Tape) */
+        .police-tape-container {
+            width: 100%; height: 100%;
+            position: relative;
+            background: rgba(17, 17, 17, 0.4);
+            opacity: 0.4;
+            transition: opacity 0.3s;
+            z-index: 1;
+        }
+        .evidence-card:hover .police-tape-container { opacity: 1; }
+        .tape {
+            position: absolute;
+            top: 50%; left: -10%;
+            width: 120%; height: 40px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #fbbf24, #fbbf24 20px,
+                #000 20px, #000 40px
+            );
+            transform: translateY(-50%) rotate(-10deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #000;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        /* Card 3: Tunnel (Spotlight) */
+        .tunnel-effect {
+            width: 100%; height: 100%;
+            background: transparent;
+            position: relative;
+            z-index: 1;
+        }
+        .spotlight {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at center, transparent 0%, #000 70%);
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease;
+            opacity: 0.8;
+        }
+        .evidence-card:hover .spotlight {
+            background: radial-gradient(circle at center, rgba(225, 29, 72, 0.2) 0%, #000 60%);
+            opacity: 1;
+        }
+
+        /* Card Content */
+        .card-content {
+            padding: 2rem;
+            position: relative;
+        }
+
+        .card-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .comment {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            border-left: 3px solid var(--accent);
+            font-size: 0.9rem;
+            font-style: italic;
+            color: #cbd5e1;
+        }
+
+        /* Hover Reveal Effect for Text */
+        .comment {
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+        .evidence-card:hover .comment {
+            opacity: 1;
+        }
+
+        /* ==================== Modal (Popup) Section ==================== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 3rem;
+            border-radius: 12px;
+            border: 1px solid var(--accent);
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            transform: translateY(-50px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 40px var(--accent-glow);
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            color: var(--text-muted);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--accent);
+        }
+        
+        .modal-title {
+            color: var(--text-main);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+        
+        .modal-body {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* ==================== Responsive ==================== */
+        @media (max-width: 768px) {
+            #hero h1 { font-size: 2.5rem; }
+            #hero p { font-size: 1.1rem; }
+            .evidence-timeline { display: none; }
+            .section-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Hero Section -->
+    <header id="hero">
+        <div class="hero-bg"></div>
+        <div class="red-thread"></div>
+        <div class="hero-content reveal">
+            <h1>수사물 드라마 시청<br><span class="highlight" style="font-size: 0.6em;">(The Investigation Log)</span></h1>
+            <p>"모든 사건과 <span class="code-style">Exception</span>에는 반드시 흔적이 남는다."</p>
+        </div>
+    </header>
+
+    <!-- 2. Intro Section -->
+    <section id="intro" class="container">
+        <div class="intro-box reveal">
+            <h2 class="section-title">왜 수사물 드라마인가?</h2>
+            <p>SSAFY에서 매일 마주하는 에러 코드와 숨막히는 디버깅의 순간들.<br>우리는 이미 원인을 찾고 문제를 해결하는 <strong>'수사관'</strong>의 기질을 가지고 있습니다.</p>
+            <p>복잡하게 꼬인 로직 속에서 단 한 줄의 버그를 찾아내듯,<br>드라마 속 흩어진 단서들을 조합해 진범을 추론해 보세요.</p>
+            <p>코드에 지친 머리를 식히면서도, 여러분의 집요한 분석력에 짜릿한 도파민을 선사할 완벽한 장르입니다.</p>
+        </div>
+    </section>
+
+    <!-- 3. Features Section -->
+    <section id="features" class="container">
+        <h2 class="section-title reveal">수사물의 핵심 매력 포인트</h2>
+        <div class="feature-grid">
+            <div class="feature-card reveal">
+                <h3>카타르시스</h3>
+                <p>극 중에 치밀하게 배치된 미세한 힌트와 복선들. 이를 퍼즐처럼 하나씩 조합하여 결말과 진범을 스스로 예측하고 들어맞았을 때의 지적인 즐거움을 경험하세요.</p>
+            </div>
+            <div class="feature-card reveal" style="transition-delay: 0.2s;">
+                <h3>서사적 몰입</h3>
+                <p>풀리지 않을 것 같던 복잡하게 얽힌 사건들이 집요한 추적 끝에 실타래 풀리듯 명쾌하게 해결되는 통쾌함. 멈출 수 없는 정주행의 늪으로 빠집니다.</p>
+            </div>
+            <div class="feature-card reveal" style="transition-delay: 0.4s;">
+                <h3>다각도 분석</h3>
+                <p>단순한 범인 찾기를 넘어, 인물들이 뱉는 대사 속 숨겨진 의도와 미세한 심리 변화를 입체적으로 관찰하는 깊이 있는 시각을 기를 수 있습니다.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. CTA Section (논리적 흐름을 위해 단서 기록 전에 배치) -->
+    <section id="cta-section">
+        <div class="container reveal">
+            <button id="cta-btn" class="btn-cta">사건 파일 열람하기 (더 알아보기)</button>
+        </div>
+    </section>
+
+    <!-- 4. Evidence Log Section -->
+    <section id="evidence" class="container">
+        <div class="evidence-timeline"></div>
+        <h2 class="section-title reveal">단서들의 기록 <span class="highlight" style="font-size: 0.6em; display:block; margin-top:10px;">The Evidence Log</span></h2>
+        
+        <div class="evidence-grid">
+            <!-- 단서 01: 보이스 -->
+            <article class="evidence-card reveal" style="cursor: pointer;" data-title="보이스 (시즌 1~4)" data-desc="범죄 현장의 골든타임을 사수하는 112 신고센터 대원들의 치열한 기록. 소리를 보는 프로파일러와 행동파 형사의 공조가 돋보입니다. 미세한 소리 단서가 주는 짜릿한 카타르시스를 직접 확인해보세요!">
+                <div class="visual-area">
+                    <img src="https://picsum.photos/seed/voice/600/400" alt="보이스 플레이스홀더 사진">
+                    <div class="equalizer">
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3>보이스 (시즌 1~4)</h3>
+                    <span class="tagline">"우리가 목숨 걸고 지킨 '3분'은 누군가의 인생이다!"</span>
+                    <p class="desc">범죄 현장의 골든타임을 사수하는 112 신고센터 대원들의 치열한 기록. 소리를 보는 프로파일러와 행동파 형사의 공조.</p>
+                    <div class="comment">
+                        “놓치기 쉬운 아주 미세한 생활 소음이 사건 해결의 key가 되는 카타르시스.”
+                    </div>
+                </div>
+            </article>
+
+            <!-- 단서 02: 허수아비 (장르물) -->
+            <article class="evidence-card reveal" style="transition-delay: 0.2s; cursor: pointer;" data-title="허수아비" data-desc="1988년과 2019년이라는 30년의 세월을 관통하며 미제 사건의 진실을 파헤치는 하이퍼 리얼리즘 장르물입니다. 과거와 현재의 단서들이 하나로 맞춰지는 치밀한 서사를 감상할 수 있습니다.">
+                <div class="visual-area">
+                    <img src="https://picsum.photos/seed/crime/600/400" alt="허수아비 플레이스홀더 사진">
+                    <div class="police-tape-container">
+                        <div class="tape">DO NOT CROSS</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3>허수아비</h3>
+                    <span class="tagline">"물을 것인가, 묻을 것인가"</span>
+                    <p class="desc">1988년과 2019년이라는 30년의 세월을 관통하며 미제 사건의 진실을 파헤치는 하이퍼 리얼리즘 장르물.</p>
+                    <div class="comment">
+                        “과거의 강압 수사 속에 묻힌 사소한 흔적이 현재의 프로파일링을 통해 거대한 진실의 파도로 이어지는 치밀한 타임라인 서사의 재미.”
+                    </div>
+                </div>
+            </article>
+
+            <!-- 단서 03: 터널 -->
+            <article class="evidence-card reveal" style="transition-delay: 0.4s; cursor: pointer;" data-title="터널" data-desc="1986년 터널에서 범인을 쫓다 2017년으로 넘어온 형사. 과거와 현재가 교차하며 하나의 범인을 끝까지 추적하는 타임슬립 수사극의 묘미를 느낄 수 있습니다.">
+                <div class="visual-area">
+                    <img src="https://picsum.photos/seed/tunnel/600/400" alt="터널 플레이스홀더 사진">
+                    <div class="tunnel-effect">
+                        <div class="spotlight"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3>터널</h3>
+                    <span class="tagline">"그놈, 반드시 잡고 돌아간다..!"</span>
+                    <p class="desc">1986년 터널에서 범인을 쫓다 2017년으로 넘어온 형사. 과거와 현재가 교차하는 운명의 범인을 끝까지 추적하는 타임슬립 수사극.</p>
+                    <div class="comment">
+                        “범인의 시그니처(발목의 점 문신)가 30년이라는 세월을 넘어 현대의 부검실과 심리 분석을 통해 마침내 연결되는 소름 돋는 플롯 조합.”
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- 7. Modal (Popup) Section -->
+    <div id="evidence-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="modal-close">&times;</span>
+            <h2 class="modal-title" id="modal-title">사건명</h2>
+            <p class="modal-body" id="modal-desc">상세 내용이 표시됩니다.</p>
+        </div>
+    </div>
+
+    <!-- 6. Footer Section -->
+    <footer id="footer">
+        <div class="container reveal">
+            <div class="footer-logo">The Investigation Log</div>
+            <p class="footer-msg">"Code Code, Decode the Drama"<br>오늘 하루도 에러와 사투를 벌인 SSAFY 동료들을 응원합니다.</p>
+            <p class="contact-info">가상 수사 기록소 문의처 : sysout@investigation.log | Designed with Vanilla HTML/CSS/JS</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. CTA Button Smooth Scroll
+            const ctaBtn = document.getElementById('cta-btn');
+            const evidenceSection = document.getElementById('evidence');
+            
+            ctaBtn.addEventListener('click', () => {
+                evidenceSection.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // 2. Scroll Reveal Animation using Intersection Observer
+            const revealElements = document.querySelectorAll('.reveal');
+            
+            const revealOptions = {
+                threshold: 0.15,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) {
+                        return;
+                    } else {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target); // 한번 나타나면 다시 숨기지 않음
+                    }
+                });
+            }, revealOptions);
+
+            revealElements.forEach(el => {
+                revealOnScroll.observe(el);
+            });
+
+            // 화면 로드 시 최상단 요소들 바로 보이기 적용
+            setTimeout(() => {
+                document.querySelectorAll('#hero .reveal').forEach(el => {
+                    el.classList.add('active');
+                });
+            }, 100);
+
+            // 3. Modal Popup Logic
+            const modal = document.getElementById('evidence-modal');
+            const closeBtn = document.getElementById('modal-close');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDesc = document.getElementById('modal-desc');
+
+            document.querySelectorAll('.evidence-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    modalTitle.textContent = card.getAttribute('data-title');
+                    modalDesc.textContent = card.getAttribute('data-desc');
+                    modal.style.display = 'flex';
+                    // 애니메이션을 위해 약간의 딜레이 후 클래스 추가
+                    setTimeout(() => modal.classList.add('show'), 10);
+                });
+            });
+
+            closeBtn.addEventListener('click', () => {
+                modal.classList.remove('show');
+                setTimeout(() => modal.style.display = 'none', 300);
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                    setTimeout(() => modal.style.display = 'none', 300);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
