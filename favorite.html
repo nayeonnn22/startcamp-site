@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Investigation Log | 최애 드라마 (단서 기록)</title>
+    <!-- Pretendard Font -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    
+    <style>
+        /* 네비게이션 바 전용 CSS */
+        :root {
+            --bg-dark: #0f172a; 
+            --accent: #e11d48; 
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-main: 'Pretendard', sans-serif;
+            
+            /* 추가 변수 (본문용) */
+            --bg-card: #1e293b;
+            --accent-glow: rgba(225, 29, 72, 0.5);
+        }
+
+        /* 기본 리셋 (필요시 기존 프로젝트 리셋과 병합) */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: var(--font-main); 
+            background-color: var(--bg-dark); /* 배경 복구 */
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* ==================== Navigation Bar ==================== */
+        .navbar {
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px); /* 유리 질감 효과 */
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .nav-container {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 1rem 20px;
+        }
+        .nav-logo { 
+            font-size: 1.5rem; 
+            font-weight: 800; 
+            color: var(--text-main); 
+            text-decoration: none; 
+        }
+        .nav-menu { 
+            display: flex; 
+            gap: 2rem; 
+            list-style: none; 
+        }
+        .nav-link { 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            font-weight: 600; 
+            transition: color 0.3s; 
+            position: relative; 
+        }
+        .nav-link:hover { color: var(--text-main); }
+        
+        /* 현재 페이지 활성화 스타일 */
+        .nav-link.active { color: var(--accent); }
+        .nav-link.active::after { 
+            content: ''; 
+            position: absolute; 
+            bottom: -5px; 
+            left: 0; 
+            width: 100%; 
+            height: 2px; 
+            background: var(--accent); 
+        }
+        
+        /* Hamburger Menu */
+        .hamburger { 
+            display: none; 
+            cursor: pointer; 
+            flex-direction: column; 
+            gap: 5px; 
+        }
+        .hamburger .bar { 
+            width: 25px; 
+            height: 3px; 
+            background: var(--text-main); 
+            transition: 0.3s; 
+        }
+
+        /* 모바일 환경 대응 */
+        @media (max-width: 768px) {
+            .nav-menu {
+                position: absolute; 
+                top: 70px; /* 네비게이션 바 높이와 동일하게 */
+                left: -100%; 
+                width: 100%; 
+                height: calc(100vh - 70px);
+                background: var(--bg-dark); 
+                flex-direction: column; 
+                align-items: center; 
+                justify-content: center;
+                transition: left 0.3s ease;
+            }
+            .nav-menu.active { left: 0; }
+            .hamburger { display: flex; }
+            
+            /* 햄버거 메뉴 X자 변환 애니메이션 */
+            .hamburger.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+            .hamburger.active .bar:nth-child(2) { opacity: 0; }
+            .hamburger.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+        }
+
+        /* ==================== 본문(Evidence Log) 전용 CSS ==================== */
+        .main-content {
+            padding-top: 120px;
+            padding-bottom: 100px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        /* 크림슨 레드 타임라인 라인 */
+        .timeline-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, var(--accent), var(--accent), transparent);
+            transform: translateX(-50%);
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background-color: var(--accent);
+            margin: 15px auto 0;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* 3단 그리드 레이아웃 */
+        .evidence-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .evidence-card {
+            background-color: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            backdrop-filter: blur(5px);
+            transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            /* 기본 상태: 어둡게 */
+            filter: grayscale(0.5) brightness(0.6);
+            transform: translateY(0);
+        }
+
+        /* 호버 시: 선명해지며 위로 살짝 올라옴 */
+        .evidence-card:hover {
+            filter: grayscale(0) brightness(1);
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.8), 0 0 20px rgba(225, 29, 72, 0.2);
+        }
+
+        /* 시각 요소 공통 영역 */
+        .visual-element {
+            height: 220px;
+            background-color: #05080f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* 1. 보이스 - 이퀄라이저 파형 */
+        .equalizer-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 5px;
+            height: 80px;
+            opacity: 0.5;
+            transition: opacity 0.4s;
+        }
+        .evidence-card:hover .equalizer-container { opacity: 1; }
+        
+        .eq-bar {
+            width: 10px;
+            background-color: var(--accent);
+            border-radius: 2px 2px 0 0;
+            animation: equalize 1.2s infinite ease-in-out alternate;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        .eq-bar:nth-child(1) { animation-delay: 0.1s; height: 30%; }
+        .eq-bar:nth-child(2) { animation-delay: 0.4s; height: 70%; }
+        .eq-bar:nth-child(3) { animation-delay: 0.0s; height: 100%; }
+        .eq-bar:nth-child(4) { animation-delay: 0.3s; height: 50%; }
+        .eq-bar:nth-child(5) { animation-delay: 0.2s; height: 80%; }
+        
+        @keyframes equalize {
+            0% { height: 15%; }
+            100% { height: 100%; }
+        }
+
+        /* 2. 허수아비 - 폴리스 라인(Tape) */
+        .police-tape-wrap {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: radial-gradient(circle, #1a1a1a 0%, #05080f 100%);
+        }
+        .police-tape {
+            position: absolute;
+            top: 50%; left: -10%;
+            width: 120%;
+            height: 45px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #fbbf24, #fbbf24 20px,
+                #000 20px, #000 40px
+            );
+            transform: translateY(-50%) rotate(-10deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #000;
+            font-size: 1.3rem;
+            letter-spacing: 3px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+            opacity: 0.6;
+            transition: all 0.4s;
+        }
+        .evidence-card:hover .police-tape {
+            opacity: 1;
+            transform: translateY(-50%) rotate(-5deg) scale(1.05);
+        }
+
+        /* 3. 터널 - 서치라이트 불빛 */
+        .tunnel-wrap {
+            width: 100%;
+            height: 100%;
+            background: #000; /* 깊은 어둠 */
+            position: relative;
+        }
+        .searchlight {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 300%; height: 300%;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, rgba(0,0,0,1) 50%);
+            transform: translate(-50%, -50%);
+            transition: all 0.6s ease;
+            opacity: 0.5;
+        }
+        .evidence-card:hover .searchlight {
+            background: radial-gradient(circle at center, rgba(225, 29, 72, 0.3) 0%, rgba(0,0,0,1) 40%);
+            opacity: 1;
+        }
+
+        /* 카드 상세 정보 영역 */
+        .card-info {
+            padding: 2rem;
+            position: relative;
+        }
+        
+        .drama-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .drama-quote {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            line-height: 1.4;
+        }
+
+        .drama-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        /* 상세 정보 카드 코멘트 (기본 숨김 -> 호버 시 등장) */
+        .drama-comment {
+            background: rgba(0,0,0,0.4);
+            padding: 1.2rem;
+            border-left: 3px solid var(--accent);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+            font-style: italic;
+            
+            /* 애니메이션 설정 */
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+
+        .evidence-card:hover .drama-comment {
+            opacity: 1;
+            max-height: 200px; /* 넉넉한 높이 */
+            transform: translateY(0);
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .timeline-line { display: none; /* 모바일에서는 타임라인 숨김 */ }
+            /* 모바일에서는 호버 없이도 잘 보이도록 기본값 조정 */
+            .evidence-card { filter: none; }
+            .drama-comment { opacity: 1; max-height: 200px; transform: none; margin-top: 1rem; }
+            .equalizer-container, .police-tape, .searchlight { opacity: 1; }
+            .searchlight { background: radial-gradient(circle at center, rgba(225, 29, 72, 0.3) 0%, rgba(0,0,0,1) 40%); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 여기서부터 복사해서 사용하세요 (네비게이션 바) -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Inv.Log</a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">홈 & 소개</a></li>
+                <li><a href="features.html" class="nav-link">매력 포인트</a></li>
+                <!-- 현재 페이지에 해당하는 <li> 안의 <a> 태그에 class="nav-link active" 를 부여했습니다 -->
+                <li><a href="evidence.html" class="nav-link active">단서 기록</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+    <!-- 여기까지 HTML 구조 -->
+
+    <!-- 본문 영역: 단서들의 기록 -->
+    <main class="main-content">
+        <div class="container">
+            <!-- 수사 플롯을 상징하는 중앙 라인 -->
+            <div class="timeline-line"></div>
+            
+            <div class="section-header">
+                <h1 class="section-title">단서들의 기록</h1>
+                <p style="color: var(--accent); font-weight: 600; letter-spacing: 1px;">The Evidence Log</p>
+            </div>
+
+            <div class="evidence-grid">
+                
+                <!-- 단서 01: 보이스 -->
+                <div class="evidence-card">
+                    <div class="visual-element">
+                        <div class="equalizer-container">
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h2 class="drama-title">보이스 (시즌 1~4)</h2>
+                        <span class="drama-quote">"우리가 목숨 걸고 지킨 '3분'은 누군가의 인생이다!"</span>
+                        <p class="drama-desc">
+                            절체절명의 위기 상황, 골든타임을 사수하기 위해 고군분투하는 112 신고센터 대원들의 치열한 기록을 담은 소리 추격 스릴러.
+                        </p>
+                        <div class="drama-comment">
+                            “놓치기 쉬운 아주 미세한 생활 소음이 사건 해결의 key가 되는 카타르시스.”
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 단서 02: 허수아비 (비주얼: 폴리스 라인) -->
+                <div class="evidence-card">
+                    <div class="visual-element">
+                        <div class="police-tape-wrap">
+                            <div class="police-tape">DO NOT CROSS</div>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h2 class="drama-title">허수아비</h2>
+                        <span class="drama-quote">"물을 것인가, 묻을 것인가"</span>
+                        <p class="drama-desc">
+                            1988년과 2019년이라는 30년의 세월을 관통하며 미제 사건의 진실을 집요하게 파헤치는 하이퍼 리얼리즘 장르물.
+                        </p>
+                        <div class="drama-comment">
+                            “과거의 강압 수사 속에 묻힌 사소한 흔적이 현재의 프로파일링을 통해 거대한 진실의 파도로 이어지는 치밀한 타임라인 서사의 재미.”
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 단서 03: 터널 (비주얼: 서치라이트) -->
+                <div class="evidence-card">
+                    <div class="visual-element">
+                        <div class="tunnel-wrap">
+                            <div class="searchlight"></div>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h2 class="drama-title">터널</h2>
+                        <span class="drama-quote">"그놈, 반드시 잡고 돌아간다..!"</span>
+                        <p class="drama-desc">
+                            1986년 연쇄살인범을 쫓다 2017년으로 타임슬립한 형사가 과거와 현재가 교차하는 운명의 범인을 끝까지 추적하는 수사극.
+                        </p>
+                        <div class="drama-comment">
+                            “범인의 시그니처(발목의 점 문신)가 30년이라는 세월을 넘어 현대의 부검실과 심리 분석을 통해 마침내 연결되는 소름 돋는 플롯 조합.”
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 여기서부터 스크립트 복사 (네비게이션 바 모바일 토글 동작)
+        document.addEventListener('DOMContentLoaded', () => {
+            const hamburger = document.querySelector('.hamburger');
+            const navMenu = document.querySelector('.nav-menu');
+            
+            if (hamburger && navMenu) {
+                hamburger.addEventListener('click', () => {
+                    hamburger.classList.toggle('active');
+                    navMenu.classList.toggle('active');
+                });
+            }
+        });
+        // 여기까지 스크립트
+    </script>
+</body>
+</html>
