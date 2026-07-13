@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Investigation Log | 매력 포인트</title>
+    <!-- Pretendard Font -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    
+    <style>
+        /* 네비게이션 바 전용 CSS */
+        :root {
+            --bg-dark: #0f172a; 
+            --accent: #e11d48; 
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-main: 'Pretendard', sans-serif;
+            --bg-card: #1e293b;
+            --accent-glow: rgba(225, 29, 72, 0.5);
+        }
+
+        /* 기본 리셋 (필요시 기존 프로젝트 리셋과 병합) */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: var(--font-main); 
+            background-color: var(--bg-dark); 
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* ==================== Navigation Bar ==================== */
+        .navbar {
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px); /* 유리 질감 효과 */
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .nav-container {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 1rem 20px;
+        }
+        .nav-logo { 
+            font-size: 1.5rem; 
+            font-weight: 800; 
+            color: var(--text-main); 
+            text-decoration: none; 
+        }
+        .nav-menu { 
+            display: flex; 
+            gap: 2rem; 
+            list-style: none; 
+        }
+        
+        .nav-link { 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            font-weight: 600; 
+            transition: color 0.3s; 
+            position: relative; 
+        }
+        .nav-link:hover { color: var(--text-main); }
+        
+        /* 현재 페이지 활성화 스타일 */
+        .nav-link.active { color: var(--accent); }
+        .nav-link.active::after { 
+            content: ''; 
+            position: absolute; 
+            bottom: -5px; 
+            left: 0; 
+            width: 100%; 
+            height: 2px; 
+            background: var(--accent); 
+        }
+        
+        /* Hamburger Menu */
+        .hamburger { 
+            display: none; 
+            cursor: pointer; 
+            flex-direction: column; 
+            gap: 5px; 
+        }
+        .hamburger .bar { 
+            width: 25px; 
+            height: 3px; 
+            background: var(--text-main); 
+            transition: 0.3s; 
+        }
+
+        /* 모바일 환경 대응 */
+        @media (max-width: 768px) {
+            .nav-menu {
+                position: absolute; 
+                top: 70px; /* 네비게이션 바 높이와 동일하게 */
+                left: -100%; 
+                width: 100%; 
+                height: calc(100vh - 70px);
+                background: var(--bg-dark); 
+                flex-direction: column; 
+                align-items: center; 
+                justify-content: center;
+                transition: left 0.3s ease;
+            }
+            .nav-menu.active { left: 0; }
+            .hamburger { display: flex; }
+            
+            /* 햄버거 메뉴 X자 변환 애니메이션 */
+            .hamburger.active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+            .hamburger.active .bar:nth-child(2) { opacity: 0; }
+            .hamburger.active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+        }
+
+        /* ==================== 본문(Features) 전용 커스텀 CSS ==================== */
+        .main-content {
+            padding-top: 120px; /* 네비게이션 바 높이 + 여백 */
+            padding-bottom: 80px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background-color: var(--accent);
+            margin: 15px auto 0;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* 3열 카드 그리드 레이아웃 */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .feature-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px; /* 날카로움을 위해 약간만 둥글게 */
+            padding: 2.5rem 2rem;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+        }
+
+        /* 크림슨 레드 강조 상단 라인 (기본 상태) */
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.4s ease;
+            z-index: -1;
+        }
+
+        /* 마우스 호버 시 날카롭고 치밀한 인터랙션 효과 */
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 15px var(--accent-glow);
+        }
+
+        .feature-card:hover::before {
+            background: var(--accent);
+            height: 100%;
+            opacity: 0.05; /* 배경에 은은한 붉은빛 */
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+            transition: color 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            color: var(--accent);
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+        }
+
+        .feature-desc {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            word-break: keep-all;
+            flex-grow: 1;
+        }
+
+        .feature-desc strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        /* 페이드 인 애니메이션 (자바스크립트로 제어) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 여기서부터 복사해서 사용하세요 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Inv.Log</a>
+            <ul class="nav-menu">
+                <!-- 현재 페이지(매력 포인트)에 해당하는 <li> 안의 <a> 태그에 class="nav-link active" 를 부여했습니다 -->
+                <li><a href="index.html" class="nav-link">홈 & 소개</a></li>
+                <li><a href="features.html" class="nav-link active">매력 포인트</a></li>
+                <li><a href="evidence.html" class="nav-link">단서 기록</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+    <!-- 여기까지 HTML 구조 -->
+
+    <main class="main-content">
+        <div class="container">
+            
+            <div class="section-header reveal">
+                <h1 class="section-title">수사물의 핵심 매력 포인트</h1>
+                <p class="section-subtitle">제가 이 취미에 깊이 빠져들 수밖에 없었던 세 가지 결정적 단서를 소개합니다.</p>
+            </div>
+
+            <div class="features-grid">
+                
+                <!-- 카드 1: 카타르시스 -->
+                <div class="feature-card reveal" style="transition-delay: 0s;">
+                    <div class="feature-icon">🔍</div>
+                    <h2 class="feature-title">짜릿한 카타르시스</h2>
+                    <p class="feature-desc">
+                        제가 수사물을 사랑하는 가장 큰 이유는 바로 <strong>'퍼즐을 맞추는 쾌감'</strong>입니다. 
+                        화면 곳곳에 흩뿌려진 미세한 복선과 단서들을 조합해 결말을 예측하고, 
+                        마침내 제 추론이 진범과 맞아떨어지는 순간! 복잡하게 꼬인 코드를 
+                        디버깅하여 완벽하게 에러를 해결했을 때 느끼는 그 짜릿한 지적인 카타르시스를 
+                        화면 너머로 고스란히 느낄 수 있어서 무척 좋아합니다.
+                    </p>
+                </div>
+
+                <!-- 카드 2: 서사적 몰입 -->
+                <div class="feature-card reveal" style="transition-delay: 0.2s;">
+                    <div class="feature-icon">🎞️</div>
+                    <h2 class="feature-title">숨 막히는 서사적 몰입</h2>
+                    <p class="feature-desc">
+                        단순한 킬링타임을 넘어 제가 이 장르에 깊이 몰입하는 이유는, 
+                        <strong>'거대한 진실을 향해 나아가는 과정'</strong> 때문입니다. 
+                        절대 풀리지 않을 것 같던 미제 사건들이 집요한 추적 끝에 명쾌하게 
+                        실타래 풀리듯 해결되는 과정을 지켜보는 것은, 마치 거대한 아키텍처의 
+                        로직이 마침내 매끄럽게 돌아가는 통쾌함과 완벽히 닮아있어 밤을 새워 정주행하게 만듭니다.
+                    </p>
+                </div>
+
+                <!-- 카드 3: 다각도 분석 -->
+                <div class="feature-card reveal" style="transition-delay: 0.4s;">
+                    <div class="feature-icon">👁️</div>
+                    <h2 class="feature-title">입체적인 다각도 분석</h2>
+                    <p class="feature-desc">
+                        수사물을 볼 때 제가 가장 즐기는 것은 <strong>'이면을 파헤치는 시각'</strong>입니다. 
+                        단순히 누가 범인인가를 넘어, 용의자가 뱉는 찰나의 대사 속에 숨겨진 의도와 
+                        미묘한 심리 변화를 다각도에서 분석하는 재미가 있습니다. 
+                        변수의 흐름과 예외 상황(Exception)을 입체적으로 뜯어보듯, 날카로운 시각으로 
+                        사건을 재구성하는 이 과정 자체를 저만의 완벽한 휴식처로 삼고 있습니다.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 여기서부터 스크립트 복사 (네비게이션 바 동작)
+        document.addEventListener('DOMContentLoaded', () => {
+            const hamburger = document.querySelector('.hamburger');
+            const navMenu = document.querySelector('.nav-menu');
+            
+            if (hamburger && navMenu) {
+                hamburger.addEventListener('click', () => {
+                    hamburger.classList.toggle('active');
+                    navMenu.classList.toggle('active');
+                });
+            }
+
+            // 본문(Features) 스크롤 페이드 인 애니메이션
+            const revealElements = document.querySelectorAll('.reveal');
+            
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target); // 한 번만 실행
+                    }
+                });
+            }, { 
+                threshold: 0.15,
+                rootMargin: "0px 0px -50px 0px" 
+            });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+            
+            // 페이지 로드 시 즉시 보이는 요소들을 위해 약간의 딜레이 후 강제 실행
+            setTimeout(() => {
+                revealElements.forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight) {
+                        el.classList.add('active');
+                    }
+                });
+            }, 100);
+        });
+        // 여기까지 스크립트
+    </script>
+</body>
+</html>
